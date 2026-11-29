@@ -367,3 +367,35 @@
   });
   document.getElementById("demo-launcher")?.addEventListener("click", () => add("Abrindo o RSI Launcher…", "info"));
 })();
+
+// Última atualização da tradução: data do último commit em Versions/NovaFronteira (API pública do GitHub).
+(() => {
+  const box = document.getElementById("last-update");
+  const when = document.getElementById("last-update-when");
+  if (!box || !when) return;
+
+  const api = "https://api.github.com/repos/Nxzzin/Star-Translator/commits?path=Versions/NovaFronteira&per_page=1";
+
+  // "hoje", "ontem", "há 3 dias", "há 2 semanas", "há 4 meses"…
+  const ago = (date) => {
+    const day = 864e5;
+    const start = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const days = Math.round((start(new Date()) - start(date)) / day);
+    if (days <= 0) return "hoje";
+    if (days === 1) return "ontem";
+    if (days < 14) return `há ${days} dias`;
+    if (days < 60) return `há ${Math.round(days / 7)} semanas`;
+    if (days < 730) return `há ${Math.round(days / 30)} meses`;
+    return `há ${Math.round(days / 365)} anos`;
+  };
+
+  fetch(api, { headers: { Accept: "application/vnd.github+json" } })
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((commits) => {
+      const iso = commits?.[0]?.commit?.committer?.date ?? commits?.[0]?.commit?.author?.date;
+      if (!iso) return;
+      when.textContent = ago(new Date(iso));
+      box.hidden = false;
+    })
+    .catch(() => { /* sem rede ou limite da API: a linha continua escondida */ });
+})();
