@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Star Translator: Star Citizen em português</title>
+  <title>Star Translator</title>
   <meta name="description" content="Instala e mantém a tradução PT-BR do Star Citizen atualizada no LIVE, HOTFIX, PTU e EPTU, pelo app Star Translator, por um instalador rápido ou à mão.">
   <meta name="theme-color" content="#0F2C3E">
   <link rel="icon" href="assets/nf-logo.png">
@@ -21,9 +21,9 @@
       <span>Star Translator</span>
     </a>
     <nav aria-label="Seções">
-      <a href="#baixar">Baixar</a>
-      <a href="#recursos">O app</a>
-      <a href="#apoie">Apoie</a>
+      <a href="#baixar">Download</a>
+      <a href="#recursos">O Aplicativo</a>
+      <a href="#apoie">Apoie o projeto</a>
     </nav>
   </header>
 
@@ -99,6 +99,21 @@
             <div class="win-foot">
               <button class="mini uninstall" id="demo-uninstall" type="button"><svg viewBox="0 0 12 12" aria-hidden="true" class="danger"><path d="M2 3h8M4.5 3V1.8h3V3M3 3l.6 7.5h4.8L9 3"/></svg>Desinstalar</button>
               <button class="mini launcher" id="demo-launcher" type="button"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.5 1.8 6 4.2-6 4.2z"/></svg>RSI Launcher</button>
+            </div>
+          </div>
+
+          <!-- ============ Aviso pós-instalação: contagem antes de abrir o RSI Launcher ============ -->
+          <div class="win-dialog-backdrop" id="demo-countdown" hidden>
+            <div class="win-dialog" role="alertdialog" aria-modal="true" aria-labelledby="countdown-title" aria-describedby="countdown-text">
+              <div class="win-dialog-head">
+                <span class="win-dialog-title" id="countdown-title">Tradução instalada!</span>
+                <button class="win-dialog-x" type="button" id="countdown-x" aria-label="Cancelar"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="m1 1 8 8M9 1 1 9"/></svg></button>
+              </div>
+              <p class="win-dialog-text" id="countdown-text"></p>
+              <div class="win-dialog-foot">
+                <button class="mini cancel-red" type="button" id="countdown-cancel">Cancelar</button>
+                <button class="mini launcher" type="button" id="countdown-now"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3.5 1.8 6 4.2-6 4.2z"/></svg>Abrir agora</button>
+              </div>
             </div>
           </div>
 
@@ -180,7 +195,8 @@
                 <div class="st-card">
                   <span class="card-title">Depois de instalar</span>
                   <label class="check"><input type="checkbox" id="opt-open-launcher" checked><span class="box" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="m2.5 6 2.3 2.3L9.5 3.6"/></svg></span>Abrir o RSI Launcher</label>
-                  <label class="check"><input type="checkbox" checked><span class="box" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="m2.5 6 2.3 2.3L9.5 3.6"/></svg></span>Fechar o Star Translator ao abrir o RSI Launcher</label>
+                  <label class="check"><input type="checkbox" id="opt-close-launch" checked><span class="box" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="m2.5 6 2.3 2.3L9.5 3.6"/></svg></span>Fechar o Star Translator ao abrir o RSI Launcher</label>
+                  <label class="check"><input type="checkbox" id="opt-countdown" checked><span class="box" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="m2.5 6 2.3 2.3L9.5 3.6"/></svg></span>Avisar com contagem antes de abrir o RSI Launcher</label>
                 </div>
                 <div class="st-card">
                   <span class="card-title">Atualizações do app</span>
@@ -219,7 +235,7 @@
           </div>
         </div>
         </div>
-        <figcaption>O app Star Translator. Experimente: clique em INSTALAR ou abra as opções no menu</figcaption>
+        <figcaption>O Star Translator.</figcaption>
       </figure>
     </section>
 
@@ -227,6 +243,12 @@
     <section id="baixar" class="ways">
       <h2>Escolha como instalar</h2>
       <p class="ways-lead">As três formas instalam a mesma tradução. A diferença é quanto trabalho fica com você a cada patch do jogo.</p>
+
+      <!-- Data do último commit em Versions/NovaFronteira (API do GitHub); fica escondido se não der para buscar -->
+      <p class="last-update" id="last-update" hidden>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>
+        <span>Última atualização da tradução: <b id="last-update-when"></b></span>
+      </p>
 
       <div class="ways-grid">
         <article class="way way-app">

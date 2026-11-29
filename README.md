@@ -1,6 +1,6 @@
 # StarTranslator 🌎
 ## Para Divulgação e Fácil Acesso:
-https://rentry.org/star-translator
+https://nxzzin.github.io/Star-Translator/
 ---
 ### ⭐ Star Translator
 🔥[BAIXAR](https://github.com/Nxzzin/Star-Translator/releases/download/StarTranslator/StarTranslator.exe)

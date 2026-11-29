@@ -309,11 +309,51 @@
     }
 
     await wait(500);
+    add("Concluído!", "ok");
     const openLauncher = document.getElementById("opt-open-launcher")?.checked;
-    add(openLauncher ? "Concluído! Abrindo o RSI Launcher em 3 s…" : "Concluído!", "ok");
-    await wait(900);
+    if (openLauncher) {
+      const go = document.getElementById("opt-countdown")?.checked ? await countdown() : true;
+      add(go ? "RSI Launcher aberto." : "Abertura do RSI Launcher cancelada.", go ? "ok" : "warn");
+    }
+    await wait(400);
     setBusy(false);
   };
+
+  // Como no app: aviso de 10 s antes de abrir o RSI Launcher. Cancelar (vermelho), o X ou Esc cancelam;
+  // "Abrir agora" adianta. Resolve true quando o Launcher abriria.
+  const countdown = () => new Promise((resolve) => {
+    const backdrop = document.getElementById("demo-countdown");
+    const text = document.getElementById("countdown-text");
+    const closes = document.getElementById("opt-close-launch")?.checked;
+    const lead = closes ? "O RSI Launcher será aberto e o app fechará em " : "O RSI Launcher será aberto em ";
+    let left = 10;
+    const show = () => {
+      text.replaceChildren(lead);
+      const b = document.createElement("b");
+      b.textContent = `${left} segundo${left === 1 ? "" : "s"}`;
+      text.append(b, ".");
+    };
+    const done = (value) => {
+      clearInterval(timer);
+      document.removeEventListener("keydown", onKey);
+      backdrop.hidden = true;
+      button.focus({ preventScroll: true });
+      resolve(value);
+    };
+    const onKey = (e) => { if (e.key === "Escape") done(false); };
+    show();
+    backdrop.hidden = false;
+    document.getElementById("countdown-cancel").onclick = () => done(false);
+    document.getElementById("countdown-x").onclick = () => done(false);
+    document.getElementById("countdown-now").onclick = () => done(true);
+    document.addEventListener("keydown", onKey);
+    document.getElementById("countdown-now").focus({ preventScroll: true });
+    const timer = setInterval(() => {
+      left--;
+      if (left <= 0) done(true);
+      else show();
+    }, 1000);
+  });
 
   button.addEventListener("click", () => {
     if (running) cancelled = true; // PARAR
@@ -326,4 +366,36 @@
     add("A tradução foi removida de todos os canais e o user.cfg voltou para o inglês.", "ok");
   });
   document.getElementById("demo-launcher")?.addEventListener("click", () => add("Abrindo o RSI Launcher…", "info"));
+})();
+
+// Última atualização da tradução: data do último commit em Versions/NovaFronteira (API pública do GitHub).
+(() => {
+  const box = document.getElementById("last-update");
+  const when = document.getElementById("last-update-when");
+  if (!box || !when) return;
+
+  const api = "https://api.github.com/repos/Nxzzin/Star-Translator/commits?path=Versions/NovaFronteira&per_page=1";
+
+  // "hoje", "ontem", "há 3 dias", "há 2 semanas", "há 4 meses"…
+  const ago = (date) => {
+    const day = 864e5;
+    const start = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    const days = Math.round((start(new Date()) - start(date)) / day);
+    if (days <= 0) return "hoje";
+    if (days === 1) return "ontem";
+    if (days < 14) return `há ${days} dias`;
+    if (days < 60) return `há ${Math.round(days / 7)} semanas`;
+    if (days < 730) return `há ${Math.round(days / 30)} meses`;
+    return `há ${Math.round(days / 365)} anos`;
+  };
+
+  fetch(api, { headers: { Accept: "application/vnd.github+json" } })
+    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((commits) => {
+      const iso = commits?.[0]?.commit?.committer?.date ?? commits?.[0]?.commit?.author?.date;
+      if (!iso) return;
+      when.textContent = ago(new Date(iso));
+      box.hidden = false;
+    })
+    .catch(() => { /* sem rede ou limite da API: a linha continua escondida */ });
 })();
