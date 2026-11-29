@@ -376,17 +376,20 @@
 
   const api = "https://api.github.com/repos/Nxzzin/Star-Translator/commits?path=Versions/NovaFronteira&per_page=1";
 
-  // "hoje", "ontem", "há 3 dias", "há 2 semanas", "há 4 meses"…
+  // "agora mesmo", "há 3 minutos", "há 12 horas", "ontem", "há 3 dias", "há 2 semanas", "há 4 meses"…
   const ago = (date) => {
-    const day = 864e5;
-    const start = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-    const days = Math.round((start(new Date()) - start(date)) / day);
-    if (days <= 0) return "hoje";
+    const plural = (n, one, many) => `há ${n} ${n === 1 ? one : many}`;
+    const minutes = Math.floor((Date.now() - date.getTime()) / 6e4);
+    if (minutes < 1) return "agora mesmo";
+    if (minutes < 60) return plural(minutes, "minuto", "minutos");
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return plural(hours, "hora", "horas");
+    const days = Math.floor(hours / 24);
     if (days === 1) return "ontem";
-    if (days < 14) return `há ${days} dias`;
-    if (days < 60) return `há ${Math.round(days / 7)} semanas`;
-    if (days < 730) return `há ${Math.round(days / 30)} meses`;
-    return `há ${Math.round(days / 365)} anos`;
+    if (days < 14) return plural(days, "dia", "dias");
+    if (days < 60) return plural(Math.floor(days / 7), "semana", "semanas");
+    if (days < 730) return plural(Math.floor(days / 30), "mês", "meses");
+    return plural(Math.floor(days / 365), "ano", "anos");
   };
 
   fetch(api, { headers: { Accept: "application/vnd.github+json" } })
