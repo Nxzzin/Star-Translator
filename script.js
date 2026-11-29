@@ -309,11 +309,51 @@
     }
 
     await wait(500);
+    add("Concluído!", "ok");
     const openLauncher = document.getElementById("opt-open-launcher")?.checked;
-    add(openLauncher ? "Concluído! Abrindo o RSI Launcher em 3 s…" : "Concluído!", "ok");
-    await wait(900);
+    if (openLauncher) {
+      const go = document.getElementById("opt-countdown")?.checked ? await countdown() : true;
+      add(go ? "RSI Launcher aberto." : "Abertura do RSI Launcher cancelada.", go ? "ok" : "warn");
+    }
+    await wait(400);
     setBusy(false);
   };
+
+  // Como no app: aviso de 10 s antes de abrir o RSI Launcher. Cancelar (vermelho), o X ou Esc cancelam;
+  // "Abrir agora" adianta. Resolve true quando o Launcher abriria.
+  const countdown = () => new Promise((resolve) => {
+    const backdrop = document.getElementById("demo-countdown");
+    const text = document.getElementById("countdown-text");
+    const closes = document.getElementById("opt-close-launch")?.checked;
+    const lead = closes ? "O RSI Launcher será aberto e o app fechará em " : "O RSI Launcher será aberto em ";
+    let left = 10;
+    const show = () => {
+      text.replaceChildren(lead);
+      const b = document.createElement("b");
+      b.textContent = `${left} segundo${left === 1 ? "" : "s"}`;
+      text.append(b, ".");
+    };
+    const done = (value) => {
+      clearInterval(timer);
+      document.removeEventListener("keydown", onKey);
+      backdrop.hidden = true;
+      button.focus({ preventScroll: true });
+      resolve(value);
+    };
+    const onKey = (e) => { if (e.key === "Escape") done(false); };
+    show();
+    backdrop.hidden = false;
+    document.getElementById("countdown-cancel").onclick = () => done(false);
+    document.getElementById("countdown-x").onclick = () => done(false);
+    document.getElementById("countdown-now").onclick = () => done(true);
+    document.addEventListener("keydown", onKey);
+    document.getElementById("countdown-now").focus({ preventScroll: true });
+    const timer = setInterval(() => {
+      left--;
+      if (left <= 0) done(true);
+      else show();
+    }, 1000);
+  });
 
   button.addEventListener("click", () => {
     if (running) cancelled = true; // PARAR
