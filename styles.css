@@ -335,7 +335,7 @@ p { margin: 0; }
 .bat-result { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: var(--radius); background: var(--panel); }
 .bat-desc { font-size: 14px; }
 .bat-result .btn { margin-top: 0; overflow-wrap: anywhere; }
-.bat-note { margin-top: 4px; }
+.way .bat-note { color: #f0b45a; } /* só a cor: a posição vem do .push (rodapé do cartão) */ /* o amarelo de aviso do app (Palette.Warning) */
 .text-link { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; width: fit-content; }
 .text-link svg { width: 16px; height: 16px; }
 .danger-link { color: var(--danger); }
@@ -455,8 +455,13 @@ label.check { cursor: pointer; }
 .nf img { width: clamp(80px, 12vw, 120px); height: auto; }
 .nf p { margin: 12px 0 22px; max-width: 40rem; }
 
-.support { padding: 0 0 clamp(56px, 9vw, 110px); text-align: center; }
-.support p { margin: 12px auto 26px; max-width: 30rem; }
+/* faixa logo abaixo dos cartões de "Escolha como instalar" */
+.support {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 32px;
+  margin-top: 16px; padding: 24px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--panel);
+}
+.support h2 { font-size: 22px; }
+.support p { margin-top: 4px; max-width: 30rem; }
 .support-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
 .support-btn { min-height: 52px; padding: 0 22px; }
 .support-btn img { height: 26px; width: auto; }
