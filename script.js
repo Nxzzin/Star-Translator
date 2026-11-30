@@ -402,3 +402,18 @@
     })
     .catch(() => { /* sem rede ou limite da API: a linha continua escondida */ });
 })();
+
+// "Apoie o projeto" é uma faixa baixa no meio da página: o link centraliza ela na tela (o pulo normal do #apoie a
+// deixa colada no topo).
+(() => {
+  const target = document.getElementById("apoie");
+  if (!target) return;
+  const center = (smooth) => target.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
+  document.querySelectorAll('a[href="#apoie"]').forEach((link) =>
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      history.replaceState(null, "", "#apoie");
+      center(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+    }));
+  if (location.hash === "#apoie") requestAnimationFrame(() => center(false));
+})();
