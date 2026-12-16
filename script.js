@@ -34,19 +34,26 @@
   const optStarStrings = document.getElementById("opt-starstrings");
   const optAdvanced = document.getElementById("opt-advanced");
 
-  // A janela tem o tamanho real do app (500 × 470; 680 × 560 com as opções) e é escalada para caber.
-  // Com espaço, a escala é a mesma nas duas telas: a janela "cresce" ao abrir as opções, como no app.
+  // A janela tem o tamanho real do app (560 × 540; 980 × 720 com as abas abertas ou na interface expandida).
+  // Com as abas, ela cresce para a esquerda, por cima do texto do topo (como o app crescendo na tela), e só é
+  // reduzida quando nem a largura toda do topo cabe. Ao voltar à tela inicial, ela encolhe e o texto reaparece.
   const frame = document.getElementById("demo-frame");
+  const hero = frame?.closest(".hero");
   const fitDemo = () => {
     if (!demo || !frame) return;
-    const open = demo.classList.contains("options-open");
-    const w = open ? 680 : 500;
-    const h = open ? 560 : 470;
-    const avail = frame.parentElement.clientWidth;
-    const scale = avail >= 600 ? Math.min(1.2, avail / 680) : Math.min(1, avail / w);
+    const big = demo.classList.contains("options-open") || demo.classList.contains("expanded");
+    const w = big ? 980 : 560;
+    const h = big ? 720 : 540;
+    const column = frame.parentElement.clientWidth;
+    const sideBySide = hero && getComputedStyle(hero).gridTemplateColumns.split(" ").length > 1;
+    const room = big && sideBySide ? hero.clientWidth : column;
+    const scale = Math.min(big ? 1 : 1.1, room / w);
     demo.style.transform = `scale(${scale})`;
     frame.style.width = `${w * scale}px`;
     frame.style.height = `${h * scale}px`;
+    // alinhada à direita da coluna, avançando sobre o texto
+    frame.style.marginLeft = big && sideBySide ? `${column - w * scale}px` : "";
+    hero?.classList.toggle("demo-big", big && sideBySide);
   };
   fitDemo();
   if (frame) new ResizeObserver(fitDemo).observe(frame.parentElement);
@@ -72,15 +79,68 @@
     });
     if (focus) tab.focus();
   };
-  tabs.forEach((tab, i) => {
+  tabs.forEach((tab) => {
     tab.addEventListener("click", () => selectTab(tab));
     tab.addEventListener("keydown", (e) => {
       const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
       if (!step) return;
       e.preventDefault();
-      selectTab(tabs[(i + step + tabs.length) % tabs.length], true);
+      const shown = tabs.filter((t) => !t.hidden); // a aba Início só existe na interface expandida
+      const at = shown.indexOf(tab);
+      selectTab(shown[(at + step + shown.length) % shown.length], true);
     });
   });
+
+  // ---------------------------------------------------------------- interface expandida
+  // Abas sempre à esquerda; a tela inicial vira a aba Início, com o log à esquerda e piloto/canais/INSTALAR à direita.
+  const tabHome = document.getElementById("tab-home");
+  const panes = viewOptions?.querySelector(".panes");
+  const countdownLayer = document.getElementById("demo-countdown");
+  const expandedSwitches = [document.getElementById("opt-expanded"), document.getElementById("feature-expanded")];
+  const setExpanded = (on) => {
+    expandedSwitches.forEach((sw) => sw?.setAttribute("aria-checked", String(on)));
+    demo.classList.toggle("expanded", on);
+    tabHome.hidden = !on;
+    if (on) {
+      panes.prepend(viewHome);
+      demo.classList.remove("options-open");
+      viewOptions.hidden = false;
+      selectTab(tabHome);
+    } else {
+      demo.insertBefore(viewHome, countdownLayer);
+      tabHome.setAttribute("aria-selected", "false");
+      // como no app: ao desligar, continua nas opções, na aba Configurações
+      selectTab(document.getElementById("tab-settings"));
+      setOptions(true);
+    }
+    fitDemo();
+  };
+  document.getElementById("opt-expanded")?.addEventListener("change", (e) => setExpanded(isOn(e.currentTarget)));
+  document.getElementById("feature-expanded")?.addEventListener("change", (e) => {
+    setExpanded(isOn(e.currentTarget));
+    if (isOn(e.currentTarget)) frame.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+  });
+  // Pastas (cartão Canais): leva à aba Instalação
+  document.getElementById("home-folders")?.addEventListener("click", () => selectTab(document.getElementById("tab-install")));
+
+  // Canais: o liga/desliga da tela inicial e o da seleção avançada são o mesmo
+  const channelSwitches = (name) => document.querySelectorAll(`[data-channel="${name}"], [data-home-channel="${name}"]`);
+  const refreshChannel = (name) => {
+    const on = isOn(document.querySelector(`[data-channel="${name}"]`));
+    document.querySelectorAll(`[data-status="${name}"]`).forEach((el) => (el.textContent = on ? "PTBR · 16/12 19:39" : "tradução desativada"));
+    document.querySelectorAll(`[data-installed="${name}"]`).forEach((el) => {
+      el.textContent = on ? "PTBR · versão de 16/12/2026 19:39" : "tradução desativada";
+      el.classList.toggle("off", !on);
+      el.previousElementSibling.previousElementSibling.classList.toggle("on", on);
+    });
+    document.querySelectorAll(`[data-home-channel="${name}"]`).forEach((sw) => sw.parentElement.querySelector(".dot").classList.toggle("on", on));
+  };
+  document.querySelectorAll("[data-channel], [data-home-channel]").forEach((sw) =>
+    sw.addEventListener("change", () => {
+      const name = sw.dataset.channel ?? sw.dataset.homeChannel;
+      channelSwitches(name).forEach((other) => other.setAttribute("aria-checked", sw.getAttribute("aria-checked")));
+      refreshChannel(name);
+    }));
 
   // Seleção avançada: uma pasta só ou uma pasta por canal
   optAdvanced?.addEventListener("change", () => {
@@ -95,20 +155,25 @@
     document.getElementById("opt-humor-row").classList.toggle("off", on);
   });
 
-  // Ferramentas: o botão mostra o que o app faria
+  // Ferramentas, atalhos e botões das configurações: o botão mostra o que o app faria
+  const toolSteps = {
+    launcher: ["Instalando pelo winget…", 1400, "RSI Launcher instalado"],
+    shaders: ["Apagando…", 900, "Cache de shaders apagado"],
+    game: ["Abrindo…", 500, "Pasta do LIVE aberta"],
+    shots: ["Abrindo…", 500, "Pasta ScreenShots aberta"],
+    app: ["Abrindo…", 500, "Pasta do app aberta"],
+    time: ["Sincronizando…", 1100, "Hora do Windows acertada"],
+    tutorial: ["Abrindo…", 500, "No app, o passo a passo abre aqui"],
+    reset: ["Limpando…", 900, "No app, ele reinicia do zero"],
+  };
   document.querySelectorAll("[data-tool]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const original = btn.innerHTML;
+      const [during, ms, after] = toolSteps[btn.dataset.tool];
       btn.disabled = true;
-      if (btn.dataset.tool === "launcher") {
-        btn.textContent = "Instalando pelo winget…";
-        await new Promise((r) => setTimeout(r, 1400));
-        btn.textContent = "RSI Launcher instalado";
-      } else {
-        btn.textContent = "Apagando…";
-        await new Promise((r) => setTimeout(r, 900));
-        btn.textContent = "Cache de shaders apagado";
-      }
+      btn.textContent = during;
+      await new Promise((r) => setTimeout(r, ms));
+      btn.textContent = after;
       await new Promise((r) => setTimeout(r, 1800));
       btn.innerHTML = original;
       btn.disabled = false;
@@ -222,16 +287,19 @@
   const progress = document.getElementById("demo-progress");
   const bar = progress?.querySelector(".progress span");
   const speed = document.getElementById("demo-speed");
+  const stepLabel = document.getElementById("demo-step");
+  const pct = document.getElementById("demo-pct");
   if (!button || !label || !log || !progress || !bar || !speed) return;
+  const phase = (name) => progress.querySelector(`[data-phase="${name}"]`);
 
   // As mesmas mensagens que o app escreve no log ao instalar, conforme as opções escolhidas no painel.
   // mb = quanto já foi baixado quando a linha aparece (para a velocidade embaixo da barra).
+  // done = etapa que termina naquela linha (o círculo dela vira ✓): global.ini, Bobo da Corte e user.cfg.
   const buildSteps = () => {
-    const advanced = optAdvanced?.checked;
-    const channels = [...document.querySelectorAll("#opt-channels [data-channel]")].map((sw) => ({
-      name: sw.dataset.channel,
-      on: !advanced || isOn(sw),
-    }));
+    // canais encontrados (LIVE e PTU); o liga/desliga de cada um é o da tela inicial e da seleção avançada
+    const channels = [...document.querySelectorAll("#opt-channels [data-channel]")]
+      .filter((sw) => !sw.disabled)
+      .map((sw) => ({ name: sw.dataset.channel, on: isOn(sw) }));
     const star = isOn(optStarStrings);
     const humorOn = !star && isOn(optHumor);
     const perChannel = 4.2; // MB baixados por canal
@@ -244,10 +312,12 @@
       }
       downloaded += perChannel;
       lines.push({ text: `[${ch.name}] ${star ? "StarStrings atualizado!" : "Tradução atualizada!"}`, kind: "ok", mb: downloaded });
-      lines.push({ text: `[${ch.name}] user.cfg ajustado.`, kind: "info", mb: downloaded });
     }
-    if (humorOn) lines.push({ text: "Rolando dados…", kind: "info", mb: downloaded });
-    return lines.map((l, i) => ({ ...l, at: (i + 1) / lines.length }));
+    lines[lines.length - 1].done = "download";
+    if (humorOn) lines.push({ text: "Rolando dados…", kind: "info", mb: downloaded, done: "joke" });
+    for (const ch of channels.filter((c) => c.on)) lines.push({ text: `[${ch.name}] user.cfg ajustado.`, kind: "info", mb: downloaded });
+    lines[lines.length - 1].done = "usercfg";
+    return { humorOn, lines: lines.map((l, i) => ({ ...l, at: (i + 1) / lines.length })) };
   };
 
   // Ícones do log (a mesma família de linha 1.5 do resto da página).
@@ -291,9 +361,14 @@
     log.replaceChildren();
     bar.style.transform = "scaleX(0)";
     speed.textContent = "Verificando…";
+    stepLabel.textContent = "Preparando…";
+    pct.textContent = "0%";
+    const { humorOn, lines } = buildSteps();
+    progress.querySelectorAll(".phase").forEach((el) => el.classList.remove("done"));
+    phase("joke").hidden = !humorOn; // o Bobo da Corte só existe com as Strings Humoradas
 
     let last = 0;
-    for (const step of buildSteps()) {
+    for (const step of lines) {
       await wait(700);
       if (cancelled) {
         add("Atualização cancelada.", "warn");
@@ -301,6 +376,9 @@
         return;
       }
       add(step.text, step.kind);
+      stepLabel.textContent = step.text;
+      pct.textContent = `${Math.round(step.at * 100)}%`;
+      if (step.done) phase(step.done).classList.add("done");
       bar.style.transform = `scaleX(${step.at})`;
       if (step.mb > last) {
         speed.textContent = `${mb((step.mb - last) / 0.7)}/s  ·  ${mb(step.mb)} baixados`;
