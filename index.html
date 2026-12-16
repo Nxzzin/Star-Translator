@@ -42,8 +42,8 @@
       </div>
 
       <figure class="hero-app">
-        <!-- A janela é desenhada no tamanho real do app (500 × 470, ou 680 × 560 com as opções abertas) e
-             reduzida/ampliada por escala para caber aqui, como uma captura de tela viva. -->
+        <!-- A janela é desenhada no tamanho real do app (560 × 540; 980 × 720 com as abas abertas ou na interface
+             expandida) e reduzida por escala só quando não cabe, como uma captura de tela viva. -->
         <div class="win-frame" id="demo-frame">
         <div class="win" id="demo" aria-label="Demonstração do Star Translator">
           <!-- Barra de título (52 px): botão do painel, título e os botões do Windows -->
@@ -53,7 +53,7 @@
               <svg class="i-back" aria-hidden="true" viewBox="0 0 16 16"><path d="M14 8H2m0 0 5-5M2 8l5 5"/></svg>
             </button>
             <div class="win-name">
-              <span class="title-line"><span class="app-name">Star Translator</span><span class="app-ver">v2.0</span></span>
+              <span class="title-line"><span class="app-name">Star Translator</span><span class="app-ver">v2.0.9</span></span>
               <a class="app-sub" href="https://robertsspaceindustries.com/en/orgs/fronteira">Projeto Nova Fronteira</a>
             </div>
             <span class="win-ctl" aria-hidden="true">
@@ -84,9 +84,30 @@
               <li class="info"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5"/><path d="M6 5.4v3M6 3.6v.01"/></svg>Pronto. Clique em INSTALAR para atualizar a tradução.</li>
             </ol>
 
-            <!-- durante a instalação: barra (5 px) e velocidade, embaixo do log -->
+            <!-- Interface expandida: canais detectados, com o liga/desliga da tradução (as pastas ficam na aba Instalação) -->
+            <div class="home-chans" id="home-chans">
+              <div class="home-chans-head">
+                <span class="card-title">Canais</span>
+                <button class="win-btn" type="button" id="home-folders"><svg class="accent" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5v8a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H8L6.5 3.5h-4a1 1 0 0 0-1 1z"/></svg>Pastas</button>
+              </div>
+              <div class="home-chan"><span class="dot on"></span><span><b>LIVE</b><span class="home-chan-sub" data-status="LIVE">PTBR · 16/12 19:39</span></span><button class="switch" role="switch" aria-checked="true" data-home-channel="LIVE" aria-label="Tradução ativa no LIVE"></button></div>
+              <div class="home-chan"><span class="dot on"></span><span><b>PTU</b><span class="home-chan-sub" data-status="PTU">PTBR · 16/12 19:39</span></span><button class="switch" role="switch" aria-checked="true" data-home-channel="PTU" aria-label="Tradução ativa no PTU"></button></div>
+            </div>
+
+            <!-- durante a instalação: etapas (✓ quando terminam), cápsula com a etapa atual e a porcentagem, e a velocidade -->
             <div class="progress-panel" id="demo-progress" hidden>
-              <div class="progress"><span></span></div>
+              <div class="progress-row">
+                <div class="phases" aria-label="Etapas da instalação">
+                  <span class="phase" data-phase="download" title="global.ini"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="ph-icon" d="M8 2.5v7m0 0-3-3m3 3 3-3M3 12.5h10"/><path class="ph-ok" d="m4 8.3 2.6 2.6L12 5.5"/></svg></span>
+                  <span class="phase" data-phase="joke" title="Bobo da Corte"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="ph-icon" d="M3 5.5 5 11h6l2-5.5-3 2.5L8 4 6 8z"/><path class="ph-ok" d="m4 8.3 2.6 2.6L12 5.5"/></svg></span>
+                  <span class="phase" data-phase="usercfg" title="user.cfg"><svg viewBox="0 0 16 16" aria-hidden="true"><g class="ph-icon"><circle cx="8" cy="8" r="2"/><path d="M8 2.5v1.5M8 12v1.5M2.5 8H4M12 8h1.5M4.1 4.1l1.1 1.1M10.8 10.8l1.1 1.1M4.1 11.9l1.1-1.1M10.8 5.2l1.1-1.1"/></g><path class="ph-ok" d="m4 8.3 2.6 2.6L12 5.5"/></svg></span>
+                </div>
+                <div class="pill">
+                  <span class="pill-label" id="demo-step">Preparando…</span>
+                  <span class="pill-pct" id="demo-pct"></span>
+                  <div class="progress"><span></span></div>
+                </div>
+              </div>
               <p class="speed" id="demo-speed"></p>
             </div>
 
@@ -121,6 +142,9 @@
           <div class="view options" id="view-options" hidden>
             <nav class="rail" aria-label="Abas das opções">
               <div class="rail-top" role="tablist" aria-orientation="vertical">
+                <button class="tab" role="tab" aria-selected="false" aria-controls="view-home" id="tab-home" type="button" tabindex="-1" hidden>
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7 8 2.5 13.5 7v6a.5.5 0 0 1-.5.5h-3v-4h-4v4H3a.5.5 0 0 1-.5-.5z"/></svg>Início
+                </button>
                 <button class="tab" role="tab" aria-selected="true" aria-controls="pane-install" id="tab-install" type="button">
                   <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5v8a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H8L6.5 3.5h-4a1 1 0 0 0-1 1z"/></svg>Instalação
                 </button>
@@ -167,6 +191,16 @@
                     <button class="switch" id="opt-starstrings" role="switch" aria-checked="false" aria-label="StarStrings"></button>
                   </div>
                 </div>
+                <div class="st-card">
+                  <span class="card-title">Tradução instalada</span>
+                  <span class="hint">O que está em cada canal agora e de quando é a versão que veio do GitHub.</span>
+                  <ul class="installed" id="installed-list">
+                    <li><span class="dot on"></span><b>LIVE</b><span data-installed="LIVE">PTBR · versão de 16/12/2026 19:39</span></li>
+                    <li><span class="dot"></span><b>HOTFIX</b><span>jogo não encontrado</span></li>
+                    <li><span class="dot on"></span><b>PTU</b><span data-installed="PTU">PTBR · versão de 16/12/2026 19:39</span></li>
+                    <li><span class="dot"></span><b>EPTU</b><span>jogo não encontrado</span></li>
+                  </ul>
+                </div>
               </div>
 
               <!-- Ferramentas -->
@@ -183,28 +217,63 @@
                     <button class="win-btn" type="button" data-tool="shaders"><svg viewBox="0 0 12 12" aria-hidden="true" class="danger"><path d="M2 3h8M4.5 3V1.8h3V3M3 3l.6 7.5h4.8L9 3"/></svg>Deletar shaders</button>
                   </div>
                 </div>
+                <div class="st-card">
+                  <span class="card-title">Atalhos</span>
+                  <span class="hint">Pastas do jogo e do app, e o relógio do Windows (um relógio errado pode dar erro de login no jogo).</span>
+                  <div class="shortcuts">
+                    <button class="win-btn" type="button" data-tool="game"><svg class="accent" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5v8a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H8L6.5 3.5h-4a1 1 0 0 0-1 1z"/></svg>Pasta do jogo (LIVE)</button>
+                    <button class="win-btn" type="button" data-tool="shots"><svg class="accent" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="4" width="13" height="9.5" rx="1.5"/><circle cx="8" cy="8.7" r="2.5"/><path d="M5.5 4 6.5 2.5h3L10.5 4"/></svg>Capturas de tela</button>
+                    <button class="win-btn" type="button" data-tool="app"><svg class="accent" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.5v8a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H8L6.5 3.5h-4a1 1 0 0 0-1 1z"/></svg>Pasta do Star Translator</button>
+                    <button class="win-btn" type="button" data-tool="time"><svg class="accent" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Sincronizar a hora agora</button>
+                  </div>
+                </div>
               </div>
 
-              <!-- Configurações -->
+              <!-- Configurações: duas colunas -->
               <div class="pane" role="tabpanel" id="pane-settings" aria-labelledby="tab-settings" hidden>
-                <div class="st-card">
-                  <span class="card-title">Ao abrir o Star Translator</span>
-                  <label class="check"><input type="checkbox" checked><span class="box" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="m2.5 6 2.3 2.3L9.5 3.6"/></svg></span>Atualizar tradução ao abrir</label>
-                  <label class="check"><input type="checkbox"><span class="box" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="m2.5 6 2.3 2.3L9.5 3.6"/></svg></span>Sincronizar a hora do Windows</label>
-                </div>
-                <div class="st-card">
-                  <span class="card-title">Depois de instalar</span>
-                  <label class="check"><input type="checkbox" id="opt-open-launcher" checked><span class="box" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="m2.5 6 2.3 2.3L9.5 3.6"/></svg></span>Abrir o RSI Launcher</label>
-                  <label class="check"><input type="checkbox" id="opt-close-launch" checked><span class="box" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="m2.5 6 2.3 2.3L9.5 3.6"/></svg></span>Fechar o Star Translator ao abrir o RSI Launcher</label>
-                  <label class="check"><input type="checkbox" id="opt-countdown" checked><span class="box" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="m2.5 6 2.3 2.3L9.5 3.6"/></svg></span>Avisar com contagem antes de abrir o RSI Launcher</label>
-                </div>
-                <div class="st-card">
-                  <span class="card-title">Atualizações do app</span>
-                  <span class="small">Versão atual: v2.0</span>
-                  <label class="check"><input type="checkbox" checked><span class="box" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="m2.5 6 2.3 2.3L9.5 3.6"/></svg></span>Procurar atualizações ao abrir</label>
-                  <div class="inline">
-                    <button class="win-btn fit" type="button" id="opt-check-update"><svg viewBox="0 0 16 16" aria-hidden="true" class="accent"><path d="M13.5 6.5A5.5 5.5 0 0 0 3.4 5M2.5 9.5a5.5 5.5 0 0 0 10.1 1.5M13.5 2.5v4h-4M2.5 13.5v-4h4"/></svg>Verificar agora</button>
-                    <span class="hint" id="opt-update-status"></span>
+                <div class="cols-2">
+                  <div class="col">
+                    <div class="st-card">
+                      <span class="card-title">Interface</span>
+                      <div class="set-row"><span>Tema</span><span class="combo">Padrão</span></div>
+                      <div class="set-row"><span>Escala</span><span class="combo">100%</span></div>
+                      <div class="set-row">
+                        <span><span class="set-name">Interface expandida</span><span class="hint">Janela maior com as abas sempre à esquerda.</span></span>
+                        <button class="switch" id="opt-expanded" role="switch" aria-checked="false" aria-label="Interface expandida"></button>
+                      </div>
+                    </div>
+                    <div class="st-card">
+                      <span class="card-title">Ao abrir o Star Translator</span>
+                      <label class="check"><input type="checkbox" checked><span class="box" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="m2.5 6 2.3 2.3L9.5 3.6"/></svg></span>Atualizar tradução ao abrir</label>
+                      <label class="check"><input type="checkbox"><span class="box" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="m2.5 6 2.3 2.3L9.5 3.6"/></svg></span>Sincronizar a hora do Windows</label>
+                    </div>
+                    <div class="st-card">
+                      <span class="card-title">Depois de instalar</span>
+                      <label class="check"><input type="checkbox" id="opt-open-launcher" checked><span class="box" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="m2.5 6 2.3 2.3L9.5 3.6"/></svg></span>Abrir o RSI Launcher</label>
+                      <label class="check"><input type="checkbox" id="opt-close-launch" checked><span class="box" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="m2.5 6 2.3 2.3L9.5 3.6"/></svg></span>Fechar o Star Translator ao abrir o RSI Launcher</label>
+                      <label class="check"><input type="checkbox" id="opt-countdown" checked><span class="box" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="m2.5 6 2.3 2.3L9.5 3.6"/></svg></span>Avisar com contagem antes de abrir o RSI Launcher</label>
+                    </div>
+                  </div>
+                  <div class="col">
+                    <div class="st-card">
+                      <span class="card-title">Atualizações do app</span>
+                      <span class="small">Versão atual: v2.0.9</span>
+                      <label class="check"><input type="checkbox" checked><span class="box" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="m2.5 6 2.3 2.3L9.5 3.6"/></svg></span>Procurar atualizações ao abrir</label>
+                      <div class="inline">
+                        <button class="win-btn fit" type="button" id="opt-check-update"><svg viewBox="0 0 16 16" aria-hidden="true" class="accent"><path d="M13.5 6.5A5.5 5.5 0 0 0 3.4 5M2.5 9.5a5.5 5.5 0 0 0 10.1 1.5M13.5 2.5v4h-4M2.5 13.5v-4h4"/></svg>Verificar agora</button>
+                        <span class="hint" id="opt-update-status"></span>
+                      </div>
+                    </div>
+                    <div class="st-card">
+                      <span class="card-title">Primeiros passos</span>
+                      <span class="hint">Mostra de novo o passo a passo de como instalar a tradução.</span>
+                      <button class="win-btn fit" type="button" data-tool="tutorial"><svg viewBox="0 0 16 16" aria-hidden="true" class="accent"><circle cx="8" cy="8" r="6"/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.6-.7 1.1M8 11.3v.01"/></svg>Ver o tutorial</button>
+                    </div>
+                    <div class="st-card">
+                      <span class="card-title">Dados</span>
+                      <span class="hint">Apaga as configurações do app e dos plugins e reinicia. A tradução e os plugins instalados continuam.</span>
+                      <button class="win-btn fit" type="button" data-tool="reset"><svg viewBox="0 0 12 12" aria-hidden="true" class="danger"><path d="M2 3h8M4.5 3V1.8h3V3M3 3l.6 7.5h4.8L9 3"/></svg>Limpar dados salvos</button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -215,7 +284,7 @@
                   <img src="assets/nf-logo.png" alt="" width="64" height="64">
                   <div>
                     <span class="app-name">Star Translator</span>
-                    <span class="small">Versão 2.0</span>
+                    <span class="small">Versão 2.0.9</span>
                   </div>
                 </div>
                 <div class="sec">
@@ -410,8 +479,22 @@ g_languageAudio = english</code></pre>
 
       <article class="feature">
         <div class="feature-text">
+          <h3>Interface expandida</h3>
+          <p>Prefere tudo à vista? Ligue a interface expandida: a janela fica maior, as abas ficam sempre à esquerda e a tela inicial mostra o log, o seu piloto e os canais lado a lado.</p>
+          <p class="fine">Em Configurações → Interface. Experimente na janela do topo da página.</p>
+        </div>
+        <div class="panel">
+          <div class="row">
+            <span><span class="section-title">Interface expandida</span><span class="hint">Janela maior com as abas sempre à esquerda.</span></span>
+            <button class="switch" id="feature-expanded" role="switch" aria-checked="false" aria-label="Interface expandida (muda a janela do topo da página)"></button>
+          </div>
+        </div>
+      </article>
+
+      <article class="feature flip">
+        <div class="feature-text">
           <h3>Ferramentas que você usa de vez em quando</h3>
-          <p>Instale o RSI Launcher e limpe o cache de shaders com um clique.</p>
+          <p>Instale o RSI Launcher, limpe o cache de shaders, abra as pastas do jogo e acerte o relógio do Windows com um clique.</p>
         </div>
         <div class="tools">
           <div class="panel tool">
@@ -423,6 +506,14 @@ g_languageAudio = english</code></pre>
             <span class="section-title plain">Shaders</span>
             <span class="hint">Apaga o cache de shaders. Ajuda com travadas e falhas visuais após atualizações do jogo.</span>
             <span class="tool-btn"><svg viewBox="0 0 20 20" aria-hidden="true" class="danger"><path d="M5 6h10M8 6V4h4v2M6 6l1 10h6l1-10"/></svg>Deletar shaders</span>
+          </div>
+          <div class="panel tool tool-wide">
+            <span class="section-title plain">Atalhos</span>
+            <span class="hint">Pasta do jogo, capturas de tela, pasta do Star Translator e o relógio do Windows (um relógio errado pode dar erro de login no jogo).</span>
+            <span class="tool-btns">
+              <span class="tool-btn"><svg viewBox="0 0 20 20" aria-hidden="true" class="accent"><path d="M2.5 6v9a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1H10L8.5 5h-5a1 1 0 0 0-1 1z"/></svg>Pasta do jogo</span>
+              <span class="tool-btn"><svg viewBox="0 0 20 20" aria-hidden="true" class="accent"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.5 2"/></svg>Sincronizar a hora</span>
+            </span>
           </div>
         </div>
       </article>
